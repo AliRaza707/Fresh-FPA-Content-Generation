@@ -1,0 +1,413 @@
+{
+  "name": "Fresh FPA Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        -656
+      ],
+      "id": "1920304c-67b2-4f7b-9ebb-bd48181ec7f2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        -512
+      ],
+      "id": "4ab68090-33e3-4153-b3bc-82284e8b5cd2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IdKWx5DDdyFgjiuZ",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the raw string from the previous node\nconst rawText = $input.first().json.text;\n\n// 1. Strip out any markdown or hidden characters\nconst cleanJsonString = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\n\n// 2. Parse it into a real Array of 3 Objects\nconst topicsArray = JSON.parse(cleanJsonString);\n\n// 3. Return the array so n8n sends it as the final response\nreturn topicsArray;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -656
+      ],
+      "id": "ad13aee7-9a9c-48ef-8118-f2efa4e65fd0",
+      "name": "Parse data"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "start-button",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        -656
+      ],
+      "id": "fbe2acde-55f4-45f6-bf8d-c973c2eb20f9",
+      "name": "Webhook",
+      "webhookId": "e50db1a0-f7f9-4d89-a6e8-ad41d501248f"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpMultipleHeadersAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "d9b30f4fedd5a1b7a7c1b428e9f703e527c13789"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"q\": \"fintech AI finance fractional CFO small business trends 2026 OR 'profitable AI business ideas 2026' OR 'future of money YouTube'\",\n  \"num\": 12,\n  \"gl\": \"us\",\n  \"hl\": \"en\"\n}",
+        "options": {}
+      },
+      "id": "64799d36-c2a7-4f87-a418-1c3eccd8482c",
+      "name": "Serper — Search Topics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        -832
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "T139XVD0Ht5vu7o5",
+          "name": "Header Auth account"
+        },
+        "httpMultipleHeadersAuth": {
+          "id": "b3N5ZegiJzNOB5DH",
+          "name": "Multiple Headers Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.query.type }}",
+                    "rightValue": "initial",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8cbcc355-82f0-4db5-afd9-20b0598c7686"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1186423d-6de1-4b19-b84e-de352bdc3f13",
+                    "leftValue": "={{ $json.query.type }}",
+                    "rightValue": "revise",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ad231070-f2c5-41c0-a8db-55e23782af97",
+                    "leftValue": "={{ $json.query.type }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ad6bd5af-b03c-4baa-847f-7fd00f5fcf62",
+                    "leftValue": "={{ $json.query.type }}",
+                    "rightValue": "script_revision",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        -672
+      ],
+      "id": "143ee1aa-1ea9-4d82-ab31-a8ed23016f6b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        -224
+      ],
+      "id": "acb4acee-3dc7-4eef-b8b8-bd130bde057c",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "IdKWx5DDdyFgjiuZ",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=To keep this clean, I have added the Previous Iteration context right next to the User Revision Feedback. This allows the LLM to see what it generated last time and compare it to your new request, ensuring the revision is a refinement rather than a total reset.\n\nUpdated LLM Prompt\nYou are the Lead Content Strategist for Fresh FP&A (www.freshfpa.com).\n\nYour Mission: Create 3 YouTube Shorts \"Content Blueprints\" for 2026. Each blueprint must bridge a 2026 financial trend to the value of a Fractional CFO.\n\nBrand Context: Fresh FP&A helps companies move from \"Scorekeeping\" (looking at the past) to \"Strategic Partnership\" (shaping the future).\n\nPrevious Iteration (Context): {{ $json.body.previous_topics || \"No previous topics exist.\" }}\n\nUser Revision Feedback: {{ $json.body.user_feedback || \"No specific feedback provided. Follow standard mission.\" }}\n\n(Note: If feedback is provided, analyze the Previous Iteration and the feedback together to modify, pivot, or rewrite the topics accordingly.)\n\nData Input (2026 Trends): {{ $json.organic }}\n\nRule: Before generating a topic, verify it directly relates to Fractional CFO services for SMBs. If the search data contains municipal or corporate-only news, discard it. Focus on the 'Strategy Gap'—how a business owner uses a Fractional CFO to navigate 2026 AI tools. If User Revision Feedback is provided, apply it strictly to modify the Previous Iteration.\n\nOutput Requirements: Return ONLY a JSON array of 3 objects. Each object must contain:\n\ntitle: A viral, hook-heavy title (max 60 chars).\n\nresearch_brief: 2-3 specific facts or data points found in the input that prove the trend is real.\n\nstrategic_angle: The \"Fresh FP&A\" perspective—why a human CFO is needed to manage this AI/Tech shift.\n\ncta: A high-converting call to action linking to www.freshfpa.com.\n\nConstraint: No markdown, no \"json\" tags. Just the raw array.\n\nExample Structure: ```json\n[{\n\"title\": \"Why AI Won't Fix Your Cash Flow in 2026\",\n\"research_brief\": \"74% of CFOs expect AI to cut costs, but 1% trust gap remains in deployment.\",\n\"strategic_angle\": \"AI provides the data, but a Fractional CFO provides the judgment to act on it.\",\n\"cta\": \"Stop guessing and start growing at www.freshfpa.com\"\n}]",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        544,
+        -656
+      ],
+      "id": "1ef2f4ea-c776-4e44-92ad-1100bc4561ab",
+      "name": "Basic LLM Chain (Topic Research)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=TASK:\n{{ $json.body.type === 'script_revision' ? 'REVISE the current script based on the user feedback provided below. Maintain the exact same style and length constraints.' : 'Based on the selected topic: ' + $json.body.selected_topic.title + ', write a full YouTube Shorts script (MAX 60 SECONDS).' }}\n\n{% if $json.body.type === 'script_revision' %}\nCURRENT SCRIPT TO REVISE:\n{{ $json.body.current_script }}\n\nUSER FEEDBACK/SUGGESTION:\n{{ $json.body.user_feedback }}\n{% else %}\nSTRATEGIC ANGLE:\n{{ $json.body.selected_topic.strategic_angle }}\n{% endif %}\n\nSTRICT STYLE GUIDELINES (NON-NEGOTIABLE):\n- LENGTH: The script must be between 140 and 160 words to fit a 1-minute pace. Do not exceed this.\n- OPENING: Start with a short, punchy hook (max 2 sentences) that challenges a belief the viewer already holds. Create instant friction.\n- VOICE: Use \"you\" and \"your\" throughout. Sound natural when read aloud, not written.\n- STRUCTURE: 1. What most people do wrong. 2. What is actually possible. 3. What to do next.\n- DICTION: Sentences must be short (max 15 words). Paragraphs are 2-3 sentences max.\n- FORBIDDEN: No filler, no clichés (\"unlock\", \"picture this\"). No em-dashes. No exclamation marks. No emojis. No motivational language.\n- TERMINOLOGY: Use \"who\" instead of \"that\" for people. Use \"revenue/scale\" over \"efficiency.\" AI is a \"teammate/partner,\" not \"software.\"\n- TONE: FOMO and survival. Profit-vs-reality tension. Plain business English, no jargon.\n- CREDIBILITY: Back claims with one real stat or fact mid-script.\n- CTA: Soft, specific (freshfpa.com). Always end with a benefit.\n- FORMATTING: No em-dashes.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        496,
+        -368
+      ],
+      "id": "6d11b848-69f4-4368-87d8-115ba057e018",
+      "name": "Basic LLM (Script Writing)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain (Topic Research)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Parse data": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Serper — Search Topics": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain (Topic Research)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Serper — Search Topics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain (Topic Research)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM (Script Writing)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM (Script Writing)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM (Script Writing)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain (Topic Research)": {
+      "main": [
+        [
+          {
+            "node": "Parse data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM (Script Writing)": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false
+  },
+  "versionId": "5b9f6081-b493-45c6-896f-f4138d9e35f0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "220464be58d5dc58ba7cb727dc65e9307145db6a4767a6afb665e994f7b72f53"
+  },
+  "id": "2ptEJ7v6K87cK6R0",
+  "tags": []
+}
